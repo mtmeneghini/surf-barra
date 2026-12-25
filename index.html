@@ -3,93 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
 <title>Surf na Barra</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap">
 <style>
-  :root{--bg:#eaf3f4;--ink:#08303b;--mut:#4d6b73;--line:#c5dade;--water:#1d7f8e;--surf:#fff;--good:#087a4c;--on-good:#fff;--soft:#9ad8b4;--on-soft:#06301f;--near:#a96a00;--bad:#b3261e}
-  @media (prefers-color-scheme:dark){:root{--bg:#061f27;--ink:#e6f2f3;--mut:#92b0b7;--line:#19414c;--water:#35a7b8;--surf:#0c2e38;--good:#3bd195;--on-good:#04231a;--soft:#1f6b4f;--on-soft:#eafaf2;--near:#ffb938;--bad:#ff8a7a}}
+  :root{color-scheme:light;--bg:#fff;--ink:#12262d;--mut:#51666e;--line:#e1e8ea;--wash:#f1f5f6;--water:#1c7a99;--sea:#d3eaf2;--good:#0a7a47;--on-good:#fff;--soft:#d5f1e0;--on-soft:#0a5231;--near:#8d5a00;--bad:#b3261e}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Bricolage Grotesque",system-ui,sans-serif}
-  main{max-width:560px;margin:0 auto;padding:16px 12px 40px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible Next",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  main{max-width:560px;margin:0 auto;padding:18px 16px 48px}
   h1,h2,h3,p{margin:0}
-  h1{font-size:20px;font-weight:800;font-stretch:80%}
-  h2{font-size:28px;font-weight:800;font-stretch:78%;line-height:1.05}
+  h1{font-size:19px;font-weight:800}
+  h2{font-size:23px;font-weight:800;line-height:1.2}
   button{font:inherit;color:inherit}
-  button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  button:focus-visible,summary:focus-visible{outline:3px solid var(--water);outline-offset:2px}
   svg{display:block;width:100%;height:auto;font-family:inherit}
-  svg text{fill:var(--mut);font-size:11px}
-  header.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+  svg text{fill:var(--mut);font-size:13px}
+  header.top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:16px}
   #upd{font-size:14px;color:var(--mut)}
 
-  /* a resposta: qual dia e que horas */
-  #hero{display:block;width:100%;border:0;border-radius:20px;background:var(--good);color:var(--on-good);text-align:left;padding:18px 16px 14px;cursor:pointer}
+  /* a resposta: o unico bloco cheio de cor da pagina */
+  #hero{--good:#14647f;--on-good:#fff} /* o primeiro cartao e azul mar */
+  #hero{display:block;width:100%;border:0;border-radius:18px;background:var(--good);color:var(--on-good);text-align:left;padding:20px 18px 16px;cursor:pointer}
   #hero>span{display:block;font-size:18px;font-weight:600}
-  #hero strong{display:block;font-size:clamp(54px,17vw,88px);font-weight:800;font-stretch:75%;line-height:.95;margin:2px 0 10px}
+  #hero strong{display:block;font-size:clamp(40px,12vw,62px);font-weight:800;line-height:1.05;margin:4px 0 14px}
   #hero .times{display:flex;flex-wrap:wrap;gap:8px}
-  #hero .times b{background:var(--on-good);color:var(--good);border-radius:10px;padding:5px 12px;font-size:23px;font-weight:800;font-stretch:80%}
-  #hero svg{margin-top:14px}
-  #hero svg text{fill:var(--on-good);font-size:13px;font-weight:700}
-  #hero.none{background:var(--surf);color:var(--ink);cursor:default}
-  #after{margin:8px 4px 0;font-size:16px}
+  #hero .times b{background:var(--on-good);color:var(--good);border-radius:8px;padding:4px 12px;font-size:21px;font-weight:800}
+  #hero svg{margin-top:18px}
+  #hero svg text{fill:var(--on-good);font-size:14px;font-weight:600}
+  #hero.none{background:var(--wash);color:var(--ink);cursor:default}
+  #after{margin-top:12px}
 
-  .block{margin-top:34px}
-  .sea{position:relative;padding-bottom:92px;margin-top:6px}
-  .days16{position:absolute;top:0;bottom:0;display:grid;grid-template-columns:repeat(var(--n),1fr)}
-  .days16 button{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;line-height:1.2;border-radius:8px}
-  .days16 .wd{font-size:9.5px;font-weight:600;font-stretch:75%;color:var(--mut)}
-  .days16 b{display:grid;place-items:center;width:calc(100% - 1px);max-width:26px;height:28px;border-radius:7px;font-size:14px;font-weight:800;font-stretch:75%;color:var(--ink);border:2px solid transparent}
+  .block{margin-top:40px}
+  .hint{font-size:15px;color:var(--mut);margin-top:2px}
+  .sea{display:flex;margin-top:12px}
+  .axis{flex:none;width:42px}
+  .scroll{flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
+  .inner{width:calc(var(--n) * 44px)}
+  .days16{display:grid;grid-template-columns:repeat(var(--n),44px)}
+  .days16 button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:10px}
+  .days16 .wd{font-size:13px;line-height:1.2;color:var(--mut)}
+  .days16 b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:17px;font-weight:700;border:2px solid transparent}
   .days16 .e b{background:var(--good);color:var(--on-good)}
   .days16 .g b{background:var(--soft);color:var(--on-soft)}
-  .days16 .y b{border-color:var(--near)}
-  .days16 .sw b{color:var(--bad);border-color:transparent;text-decoration:line-through;text-decoration-thickness:2px}
-  .days16 .sd{display:flex;flex-direction:column;align-items:center;height:36px;padding-top:4px;color:var(--water);font-size:9.5px;font-weight:800;font-stretch:75%}
+  .days16 .y b{border-color:var(--near);color:var(--near)}
+  .days16 .sd{display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--water);font-size:13px;line-height:1.2;font-weight:700}
   .days16 .sd.off{color:var(--mut)}
-  .days16 .sd svg{width:14px;height:14px}
-  .days16 button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 12%,transparent)}
-  .days16 button:focus-visible{outline:2px solid var(--ink)}
-  .lane{position:absolute;left:0;bottom:10px;width:9%;font-size:11px;font-weight:700;line-height:1.05;color:var(--mut)}
-  .key{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-  .key span{border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700;border:2px solid transparent}
-  .key .e{background:var(--good);color:var(--on-good)} .key .g{background:var(--soft);color:var(--on-soft)} .key .y{border-color:var(--near)}
-  .key .sw{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px}
+  .days16 .sd svg{width:17px;height:17px}
+  .days16 button[aria-pressed=true]{background:var(--wash);box-shadow:inset 0 0 0 2px var(--ink)}
+  .days16 button:focus-visible{outline:3px solid var(--water);outline-offset:-3px}
+  .key{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:12px;font-size:15px}
+  .key span{display:flex;align-items:center;gap:6px}
+  .key span::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid transparent}
+  .key .e::before{background:var(--good)} .key .g::before{background:var(--soft);border-color:#9fd6b6} .key .y::before{border-color:var(--near)}
 
-  #day{scroll-margin-top:8px}
+  #day{scroll-margin-top:12px;border-top:8px solid var(--wash);margin-left:-16px;margin-right:-16px;padding:24px 16px 0}
   .nav{display:flex;align-items:center;gap:8px}
   .nav h2{flex:1;text-align:center}
-  .nav button{width:44px;height:44px;border:0;border-radius:12px;background:var(--surf);font-size:26px;line-height:1;cursor:pointer}
+  .nav button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--bg);font-size:26px;line-height:1;cursor:pointer}
   .nav button:disabled{opacity:.3;cursor:default}
-  #status{margin-top:12px;border-radius:16px;padding:14px;text-align:center;background:var(--surf);border:3px solid var(--line)}
-  #status strong{display:block;font-size:30px;font-weight:800;font-stretch:78%;line-height:1.05}
-  #status.e{background:var(--good);border-color:var(--good);color:var(--on-good)}
-  #status.g{background:var(--soft);border-color:var(--soft);color:var(--on-soft)}
-  #status.y{border-color:var(--near)} #status.y strong{color:var(--near)}
-  #status.sw{border-color:var(--bad)} #status.sw strong{color:var(--bad)}
+  #status{margin-top:14px;text-align:center}
+  #status strong{display:block;font-size:25px;font-weight:800;line-height:1.2}
+  #status.e strong,#status.g strong{color:var(--good)} #status.y strong{color:var(--near)}
   #status .times{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:10px}
-  #status .times b{border-radius:10px;padding:3px 12px;font-size:22px;font-weight:800;font-stretch:80%;background:color-mix(in srgb,var(--near) 20%,transparent)}
-  #status.e .times b{background:var(--on-good);color:var(--good)}
-  #status.g .times b{background:var(--on-soft);color:var(--soft)}
-  #status.sw .times b{background:color-mix(in srgb,var(--bad) 16%,transparent)}
-  #status .note{display:block;margin-top:8px;font-size:16px;font-weight:600}
+  #status .times b{border-radius:8px;padding:3px 12px;font-size:20px;font-weight:700;background:var(--wash)}
+  #status.e .times b{background:var(--good);color:var(--on-good)}
+  #status.g .times b{background:var(--soft);color:var(--on-soft)}
+  #status .note{display:block;margin-top:8px;font-size:16px}
 
-  .plot{position:relative;margin-top:14px}
+  .plot{position:relative;margin-top:18px}
   .hours{position:sticky;top:0;z-index:1;background:var(--bg);padding:6px 0}
-  #now{margin:4px 0 0;font-size:24px;font-weight:800;font-stretch:80%;text-align:center;line-height:1.15}
+  #now{margin-top:6px;font-size:19px;font-weight:700;text-align:center;line-height:1.3}
   #now.e,#now.g{color:var(--good)} #now.y{color:var(--near)}
-  .panel{background:var(--surf);border-radius:14px;margin-top:12px;overflow:hidden}
-  .panel header{padding:12px 12px 8px;border-bottom:1px solid var(--line)}
-  .panel h3{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:24px;font-weight:800;font-stretch:78%}
-  .panel header p{font-size:17px;margin-top:2px}
-  .tag{font-size:16px;font-weight:800;font-stretch:85%;padding:2px 12px;border-radius:20px;border:2px solid currentColor;color:var(--mut);white-space:nowrap}
-  .tag.ok{background:var(--good);border-color:var(--good);color:var(--on-good)}
+  .panel{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+  .panel h3{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:21px;font-weight:800}
+  .panel header{padding-bottom:12px}
+  .panel header p{margin-top:2px}
+  .panel header small{display:block;font-size:14px;color:var(--mut);margin-top:2px}
+  .tag{font-size:15px;font-weight:700;padding:3px 12px;border-radius:20px;background:var(--wash);color:var(--mut);white-space:nowrap}
+  .tag.ok{background:var(--soft);color:var(--on-soft)}
   .tag.near{color:var(--near)} .tag.bad{color:var(--bad)}
-  .sel{fill:none;stroke:var(--ink);stroke-width:2.5;opacity:0}
+  .sel{fill:none;stroke:var(--ink);stroke-width:2;opacity:0}
   .sel.on{opacity:1}
-  .hit{position:absolute;z-index:2;top:0;bottom:0;right:0;display:grid;grid-template-columns:repeat(var(--n),1fr)}
+  .hit{position:absolute;z-index:2;top:0;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(var(--n),1fr)}
   .hit button{all:unset;cursor:pointer;border-radius:6px}
-  .hit button:focus-visible{outline:2px solid var(--ink)}
+  .hit button:focus-visible{outline:3px solid var(--water);outline-offset:-3px}
 
-  details{margin-top:34px;border-top:1px solid var(--line);padding-top:12px}
+  details{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:16px}
   summary{cursor:pointer;font-weight:700}
   details p{margin-top:10px}
   a{color:inherit}
@@ -105,8 +106,9 @@
 
     <section class="block" aria-labelledby="t16">
       <h2 id="t16">Quais dias são bons?</h2>
-      <div class="sea"><div id="sea"></div><div class="days16" id="week"></div><span class="lane" aria-hidden="true">vem de</span></div>
-      <div class="key"><span class="e">★ excelente</span><span class="g">bom</span><span class="y">quase</span><span class="sw">sudoeste</span></div>
+      <p class="hint">Arraste para ver os 16 dias. Entre as linhas verdes, o tamanho é bom. Embaixo, de onde vem a onda.</p>
+      <div class="sea"><div class="axis" id="axis"></div><div class="scroll" id="scroll"><div class="inner" id="inner"><div id="sea"></div><div class="days16" id="week"></div></div></div></div>
+      <div class="key"><span class="e">★ excelente</span><span class="g">bom</span><span class="y">quase</span></div>
     </section>
 
     <section class="block" id="day">
@@ -133,7 +135,7 @@ const URLS=[
   MARINE+'&hourly=sea_level_height_msl',
   'https://api.open-meteo.com/v1/forecast?'+Q+'&models=gfs_seamless&hourly=wind_speed_10m,wind_direction_10m&daily=sunrise,sunset'
 ];
-const cfg={hmin:0.6,hmax:1.2,weak:5,swkill:5,peak:1};
+const cfg={hmin:0.6,hmax:1.2,weak:5,peak:1};
 let data,days,sel=null,hour=null;
 
 const $=id=>document.getElementById(id);
@@ -192,15 +194,13 @@ function build(){
         up:has&&tide[i+1]!=null?tide[i+1]>tide[i-1]:null,
         peakAt:peaks.get(i)??null, peak:has?nearPeak(i):null});
     });
-    const veto=rows.filter(r=>r.sw&&r.speed>=cfg.swkill).map(r=>r.h);
     for(const r of rows){
       // do norte vale com qualquer força; do mar nunca; de lado só bem fraco
       r.windOk=isLand(r.dir)||(!r.sw&&!isSea(r.dir)&&Math.round(r.speed)<=cfg.weak);
       const size=r.size>=cfg.hmin&&r.size<=cfg.hmax;
       const close=!size&&r.size>=cfg.hmin-.11&&r.size<=cfg.hmax+.11;
       r.why=[];
-      if(veto.length) r.why.push('dia de sudoeste');
-      else if(r.sw) r.why.push('vento sudoeste');
+      if(r.sw) r.why.push('vento sudoeste');
       else if(!r.windOk) r.why.push(isSea(r.dir)?'vento do mar':'vento forte de lado');
       if(!southSwell(r.from)) r.why.push('onda não vem de sul');
       if(!size) r.why.push(r.size<cfg.hmin?'onda pequena':'onda grande');
@@ -210,14 +210,13 @@ function build(){
     const good=rows.filter(r=>ok(r.cls)).map(r=>r.h);
     const top=rows.filter(r=>r.cls==='e').map(r=>r.h);
     const near=rows.filter(r=>r.cls==='y').length;
-    return {day,n,rows,good,top,veto,tide:rows.some(r=>r.level!==null),
+    return {day,n,rows,good,top,tide:rows.some(r=>r.level!==null),
       cls:top.length>=2?'e':good.length>=2?'g':good.length===1||near>=2?'y':''};
   }).filter(d=>d.rows.length);
 }
 
-// a hora que resume o dia: a do meio das boas, ou o sudoeste mais forte, ou o meio-dia
+// a hora que resume o dia: a do meio das boas, ou o meio-dia
 function lead(d){
-  if(d.veto.length) return d.rows.filter(r=>r.sw).sort((a,b)=>b.speed-a.speed)[0];
   for(const c of ['e','g','y']){const l=d.rows.filter(r=>r.cls===c); if(l.length) return l[Math.floor(l.length/2)]}
   return d.rows.find(r=>r.h===12)??d.rows[Math.floor(d.rows.length/2)];
 }
@@ -225,9 +224,9 @@ function lead(d){
 // o dia inteiro numa faixa: os blocos cheios são as horas boas
 function heroBar(d){
   const w=328/d.rows.length;
-  return `<svg viewBox="0 0 328 44" aria-hidden="true">${d.rows.map((r,i)=>`
+  return `<svg viewBox="0 0 328 46" aria-hidden="true">${d.rows.map((r,i)=>`
     <rect x="${i*w+1}" width="${w-2}" height="24" rx="5" style="fill:var(--on-good);opacity:${r.cls==='e'?1:r.cls==='g'?.55:.18}"/>
-    ${i%3===0?`<text x="${i*w+w/2}" y="41" text-anchor="middle">${r.h}h</text>`:''}`).join('')}</svg>`;
+    ${i%3===0?`<text x="${i*w+w/2}" y="43" text-anchor="middle">${r.h}h</text>`:''}`).join('')}</svg>`;
 }
 
 function hero(){
@@ -249,22 +248,25 @@ function mainDir(d){
 }
 
 function seaChart(){
-  const W=data[0].hourly.wave_height, n=days.length, X=352, Y=150, L=36, R=4, top=12;
+  const W=data[0].hourly.wave_height, n=days.length, C=44, X=n*C, Y=150, top=14;
   const pts=W.slice(0,n*24).map(v=>v??0), max=Math.max(1.8,...pts)*1.05;
   const y=v=>Y-v/max*(Y-top);
-  const line=pts.map((v,i)=>`${(L+i/(pts.length-1)*(X-L-R)).toFixed(1)},${y(v).toFixed(1)}`).join(' L');
+  const line=pts.map((v,i)=>`${(i/(pts.length-1)*X).toFixed(1)},${y(v).toFixed(1)}`).join(' L');
   const lo=cfg.hmin, hi=cfg.hmax, m=v=>num(v,1)+' m';
   const marks=[[lo,true],[hi,true],...[2].filter(v=>v<max&&v-hi>.2).map(v=>[v,false])];
+  $('axis').innerHTML=`<svg viewBox="0 0 42 ${Y}" aria-hidden="true">${marks.map(([v,band])=>
+    `<text x="36" y="${y(v)+5}" text-anchor="end" style="${band?'fill:var(--good);font-weight:700':''}">${m(v)}</text>`).join('')}</svg>`;
   $('sea').innerHTML=`<svg viewBox="0 0 ${X} ${Y}" role="img" aria-label="Tamanho das ondas por dia. Tamanho bom: de ${m(lo)} a ${m(hi)}">
-    <rect x="${L}" y="${y(hi)}" width="${X-L-R}" height="${Math.max(0,y(lo)-y(hi))}" style="fill:var(--good);opacity:.16"/>
-    <path d="M${L},${Y} L${line} L${X-R},${Y}Z" style="fill:var(--water)"/>
-    ${marks.map(([v,band])=>`<line x1="${L}" x2="${X-R}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--${band?'good':'mut'});stroke-dasharray:3 3;opacity:${band?1:.5}"/>
-      <text x="${L-4}" y="${y(v)+4}" text-anchor="end" style="font-size:12px;${band?'fill:var(--ink);font-weight:800':''}">${m(v)}</text>`).join('')}
-    <text x="${L+6}" y="${y(hi)+16}" style="fill:var(--good);font-size:13px;font-weight:800">tamanho bom</text>
+    <path d="M0,${Y} L${line} L${X},${Y}Z" style="fill:var(--sea)"/>
+    <path d="M${line}" style="fill:none;stroke:var(--water);stroke-width:2"/>
+    <rect y="${y(hi)}" width="${X}" height="${Math.max(0,y(lo)-y(hi))}" style="fill:var(--good);opacity:.1"/>
+    ${marks.map(([v,band])=>`<line x1="0" x2="${X}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--${band?'good':'mut'});stroke-dasharray:4 4;opacity:${band?.8:.4}"/>`).join('')}
+    <text x="6" y="${y(hi)-6}" style="fill:var(--good);font-weight:700">tamanho bom</text>
   </svg>`;
-  const week=$('week'); week.style.left=L/X*100+'%'; week.style.right=R/X*100+'%'; week.style.setProperty('--n',n);
-  week.innerHTML=days.map(d=>{const from=mainDir(d);return `<button class="${d.veto.length?'sw':d.cls}" data-d="${d.day}" aria-pressed="${d.day===sel}"
-    aria-label="${date(d.day,{weekday:'long',day:'numeric',month:'long'})}: ${d.veto.length?'sem surf, vento sudoeste':d.cls==='e'?'dia excelente':d.cls==='g'?'dia bom':d.cls==='y'?'quase':'sem condição'}, swell de ${card(from)}">
+  $('inner').style.setProperty('--n',n);
+  const week=$('week');
+  week.innerHTML=days.map(d=>{const from=mainDir(d);return `<button class="${d.cls}" data-d="${d.day}" aria-pressed="${d.day===sel}"
+    aria-label="${date(d.day,{weekday:'long',day:'numeric',month:'long'})}: ${d.cls==='e'?'dia excelente':d.cls==='g'?'dia bom':d.cls==='y'?'quase':'sem condição'}, swell de ${card(from)}">
     <span class="wd" aria-hidden="true">${short(d.day)}</span><b aria-hidden="true">${+d.day.slice(8)}</b>
     <span class="sd ${southSwell(from)?'':'off'}" aria-hidden="true">${icon(from)}${card(from)}</span></button>`}).join('');
 }
@@ -273,52 +275,49 @@ const day=()=>days.find(d=>d.day===sel);
 const row=()=>day().rows.find(r=>r.h===hour)??day().rows[0];
 
 function hourChart(){
-  const d=day(), rows=d.rows, X=360, L=32, w=(X-L)/rows.length, cx=i=>L+i*w+w/2;
+  const d=day(), rows=d.rows, X=$('chart').clientWidth||343, L=0, w=X/rows.length, cx=i=>i*w+w/2;
   // fundo das horas boas e moldura da hora escolhida, iguais nos três quadros
-  const back=h=>rows.map((r,i)=>r.cls?`<rect x="${L+i*w+1}" width="${w-2}" height="${h}" style="fill:var(--${r.cls==='y'?'near':'good'});opacity:${r.cls==='e'?.34:.14}"/>`:'').join('');
+  const back=h=>rows.map((r,i)=>r.cls?`<rect x="${L+i*w+1}" width="${w-2}" height="${h}" style="fill:var(--${r.cls==='y'?'near':'good'});opacity:${r.cls==='e'?.16:.08}"/>`:'').join('');
   const frame=h=>rows.map((r,i)=>`<rect class="sel" data-h="${r.h}" x="${L+i*w+1}" y="1" width="${w-2}" height="${h-2}" rx="5"/>`).join('');
   const svg=(h,label,body)=>`<svg viewBox="0 0 ${X} ${h}" role="img" aria-label="${label}">${back(h)}${body}${frame(h)}</svg>`;
-  const panel=(id,name,what,graph)=>`<div class="panel"><header><h3>${name}<span class="tag" id="tag-${id}"></span></h3><p id="say-${id}">${what}</p></header>${graph}</div>`;
+  const panel=(id,name,legend,graph)=>`<div class="panel"><header><h3>${name}<span class="tag" id="tag-${id}"></span></h3><p id="say-${id}"></p><small>${legend}</small></header>${graph}</div>`;
 
-  const bar=`<svg viewBox="0 0 ${X} 40" aria-hidden="true">${rows.map((r,i)=>`
-    <rect x="${L+i*w+1}" y="2" width="${w-2}" height="36" rx="7" style="fill:var(--${r.cls==='e'?'good':r.cls==='g'?'soft':r.cls==='y'?'near':'line'});opacity:${r.cls==='y'?.35:1}"/>
-    ${r.cls==='e'?`<text x="${cx(i)}" y="16" text-anchor="middle" style="fill:var(--on-good)">★</text>`:''}
-    <text x="${cx(i)}" y="${r.cls==='e'?31:25}" text-anchor="middle" style="font-size:12px;font-weight:800;fill:var(--${r.cls==='e'?'on-good':r.cls==='g'?'on-soft':r.cls==='y'?'ink':'mut'})">${r.h}h</text>`).join('')}
-    <text x="1" y="25" style="font-weight:800;fill:var(--ink)">hora</text>${frame(40)}</svg>`;
+  const bar=`<svg viewBox="0 0 ${X} 46" aria-hidden="true">${rows.map((r,i)=>`
+    <rect x="${i*w+1}" y="2" width="${w-2}" height="42" rx="8" style="fill:var(--${r.cls==='e'?'good':r.cls==='g'?'soft':'wash'})${r.cls==='y'?';stroke:var(--near);stroke-width:1.5':''}"/>
+    ${r.cls==='e'?`<text x="${cx(i)}" y="19" text-anchor="middle" style="fill:var(--on-good)">★</text>`:''}
+    <text x="${cx(i)}" y="${r.cls==='e'?36:28}" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--${r.cls==='e'?'on-good':r.cls==='g'?'on-soft':r.cls==='y'?'near':'mut'})">${r.h}h</text>`).join('')}${frame(46)}</svg>`;
 
-  const wind=svg(66,'Direção e força do vento por hora',`<text x="2" y="47">km/h</text>
-    ${rows.map((r,i)=>{const c=`var(--${r.sw?'bad':r.windOk?'good':'mut'})`;return `${arrow(r.dir,cx(i),19,1.05,c)}
-      <text x="${cx(i)}" y="47" text-anchor="middle" style="font-size:14px;font-weight:800;fill:var(--ink)">${num(r.speed)}</text>
-      <text x="${cx(i)}" y="60" text-anchor="middle" style="font-size:11px;font-weight:700;fill:${c}">${card(r.dir)}</text>`}).join('')}`);
+  const wind=svg(72,'Direção e força do vento por hora',`
+    ${rows.map((r,i)=>{const c=`var(--${r.sw?'bad':r.windOk?'good':'mut'})`;return `${arrow(r.dir,cx(i),18,1.05,c)}
+      <text x="${cx(i)}" y="50" text-anchor="middle" style="font-size:16px;font-weight:700;fill:var(--ink)">${num(r.speed)}</text>
+      <text x="${cx(i)}" y="67" text-anchor="middle" style="font-size:12px;fill:${c}">${card(r.dir)}</text>`}).join('')}`);
 
   const max=Math.max(1.6,cfg.hmax*1.1,...rows.map(r=>r.height*1.1));
-  const base=92, y=v=>base-v/max*76;
+  const base=100, y=v=>base-v/max*72;
   const swell=rows.map((r,i)=>cx(i).toFixed(1)+','+y(r.height).toFixed(1)).join(' L');
-  const wave=svg(128,'Tamanho e direção da ondulação por hora',`
-    <rect x="${L}" y="${y(cfg.hmax)}" width="${X-L}" height="${Math.max(0,y(cfg.hmin)-y(cfg.hmax))}" style="fill:var(--good);opacity:.16"/>
-    <text x="4" y="${y(cfg.hmax)+4}" style="fill:var(--good)">${num(cfg.hmax,1)}m</text><text x="4" y="${y(cfg.hmin)+4}" style="fill:var(--good)">${num(cfg.hmin,1)}m</text>
-    <path d="M${L},${base} L${L},${y(rows[0].height)} L${swell} L${X},${y(rows.at(-1).height)} L${X},${base}Z" style="fill:var(--water);opacity:.8"/>
-    <path d="M${L},${y(rows[0].height)} L${swell} L${X},${y(rows.at(-1).height)}" style="fill:none;stroke:var(--water);stroke-width:2.5"/>
-    ${[cfg.hmin,cfg.hmax].map(v=>`<line x1="${L}" x2="${X}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--good);stroke-dasharray:3 3"/>`).join('')}
+  const wave=svg(142,'Tamanho e direção da ondulação por hora',`
+    <path d="M0,${base} L0,${y(rows[0].height)} L${swell} L${X},${y(rows.at(-1).height)} L${X},${base}Z" style="fill:var(--sea)"/>
+    <path d="M0,${y(rows[0].height)} L${swell} L${X},${y(rows.at(-1).height)}" style="fill:none;stroke:var(--water);stroke-width:2"/>
+    ${[cfg.hmin,cfg.hmax].map(v=>`<line x1="0" x2="${X}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--good);stroke-dasharray:4 4"/>`).join('')}
     ${rows.map((r,i)=>{const ok=r.size>=cfg.hmin&&r.size<=cfg.hmax;return `
-      <circle cx="${cx(i)}" cy="${y(r.height)}" r="2.5" style="fill:var(--ink)"/>
-      <text x="${cx(i)}" y="${y(r.height)-7}" text-anchor="middle" style="font-size:12.5px;font-weight:800;fill:var(--${ok?'ink':'mut'})">${num(r.height,1)}</text>
-      ${arrow(r.from,cx(i),106,.8,southSwell(r.from)?'var(--water)':'var(--mut)')}
-      <text x="${cx(i)}" y="123" text-anchor="middle" style="font-size:11px;font-weight:700">${card(r.from)}</text>`}).join('')}`);
+      <circle cx="${cx(i)}" cy="${y(r.height)}" r="2.5" style="fill:var(--water)"/>
+      <text x="${cx(i)}" y="17" text-anchor="middle" style="font-size:14px;font-weight:700;fill:var(--${ok?'ink':'mut'})">${num(r.height,1)}</text>
+      ${arrow(r.from,cx(i),116,.8,southSwell(r.from)?'var(--water)':'var(--mut)')}
+      <text x="${cx(i)}" y="137" text-anchor="middle" style="font-size:12px">${card(r.from)}</text>`}).join('')}`);
 
   const ty=r=>72-r.level*52;
   const pts=rows.map((r,i)=>r.level===null?null:[cx(i),ty(r)]).filter(Boolean);
   const line=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
-  const tide=svg(88,'Maré por hora, com os auges marcados',pts.length?`
-      ${rows.map((r,i)=>r.peak?`<rect x="${L+i*w}" width="${w+.3}" height="88" style="fill:var(--mut);opacity:.22"/>`:'').join('')}
-      <path d="M${pts[0][0]},88 L${line} L${pts.at(-1)[0]},88Z" style="fill:var(--water);opacity:.35"/>
-      <path d="M${line}" style="fill:none;stroke:var(--water);stroke-width:2.5"/>
-      ${rows.map((r,i)=>r.peakAt?`<circle cx="${cx(i)}" cy="${ty(r)}" r="3.5" style="fill:var(--ink)"/><text x="${Math.min(X-19,cx(i))}" y="${r.peakAt==='cheia'?Math.max(12,ty(r)-7):Math.min(84,ty(r)+14)}" text-anchor="middle" style="font-size:13px;font-weight:800;fill:var(--ink)">${r.peakAt}</text>`:'').join('')}`
-    :'<text x="196" y="48" text-anchor="middle">sem previsão de maré para este dia</text>');
+  const tide=svg(92,'Maré por hora, com os auges marcados',pts.length?`
+      ${rows.map((r,i)=>r.peak?`<rect x="${i*w}" width="${w+.3}" height="92" style="fill:var(--mut);opacity:.12"/>`:'').join('')}
+      <path d="M${pts[0][0]},92 L${line} L${pts.at(-1)[0]},92Z" style="fill:var(--sea)"/>
+      <path d="M${line}" style="fill:none;stroke:var(--water);stroke-width:2"/>
+      ${rows.map((r,i)=>r.peakAt?`<circle cx="${cx(i)}" cy="${ty(r)}" r="3.5" style="fill:var(--ink)"/><text x="${Math.max(22,Math.min(X-22,cx(i)))}" y="${r.peakAt==='cheia'?Math.max(13,ty(r)-8):Math.min(88,ty(r)+17)}" text-anchor="middle" style="font-size:14px;font-weight:700;fill:var(--ink)">${r.peakAt}</text>`:'').join('')}`
+    :`<text x="${X/2}" y="50" text-anchor="middle">sem previsão de maré para este dia</text>`);
 
   $('bar').innerHTML=bar;
-  $('chart').innerHTML=panel('wind','Vento','',wind)+panel('wave','Ondulação','',wave)+panel('tide','Maré','',tide);
-  const hit=$('hours'); hit.style.left=L/X*100+'%'; hit.style.setProperty('--n',rows.length);
+  $('chart').innerHTML=panel('wind','Vento','Força em km/h. A seta mostra para onde ele sopra.',wind)+panel('wave','Ondulação',`Altura em metros. Entre as linhas verdes é o tamanho bom.`,wave)+panel('tide','Maré','Faixa cinza: perto da cheia ou da seca.',tide);
+  const hit=$('hours'); hit.style.setProperty('--n',rows.length);
   hit.innerHTML=rows.map(r=>`<button data-h="${r.h}" aria-label="${r.h} horas: ${r.cls==='e'?'excelente':r.cls==='g'?'boa':r.cls==='y'?'quase':'não'}"></button>`).join('');
 }
 
@@ -329,8 +328,7 @@ function showHour(){
   for(const b of $('hours').children) b.setAttribute('aria-pressed',+b.dataset.h===r.h);
   for(const f of document.querySelectorAll('.sel')) f.classList.toggle('on',+f.dataset.h===r.h);
   const now=$('now'); now.className=r.cls;
-  const bad=r.why[0]==='dia de sudoeste'?(r.sw?'vento sudoeste':'dia de sudoeste'):r.why[0];
-  now.textContent='Às '+r.h+'h: '+(r.cls==='e'?'excelente, vá!':r.cls==='g'?'boa, pode ir':r.cls==='y'?'quase, '+bad:'não vá, '+bad);
+  now.textContent='Às '+r.h+'h: '+(r.cls==='e'?'excelente, vá!':r.cls==='g'?'boa, pode ir':r.cls==='y'?'quase, '+r.why[0]:'não vá, '+r.why[0]);
 
   const kind=r.sw?'sudoeste':isLand(r.dir)?'vindo da terra':isSea(r.dir)?'vindo do mar':'de lado';
   $('say-wind').textContent=`${num(r.speed)} km/h de ${card(r.dir)}, ${kind}`;
@@ -350,7 +348,6 @@ function showHour(){
 function verdict(d){
   const near=d.rows.filter(r=>r.cls==='y').map(r=>r.h);
   const note=d.tide?'':'<span class="note">Maré a confirmar</span>';
-  if(d.veto.length) return ['sw',`<strong>Não vá: vento sudoeste</strong><span class="note">Sopra ${ranges(d.veto)}</span>`];
   if(ok(d.cls)){
     const star=d.top.length&&d.top.length<d.good.length?`<span class="note">★ Excelente ${ranges(d.top)}</span>`:'';
     return [d.cls,`<strong>Dia ${d.cls==='e'?'excelente':'bom'} para surfar</strong>${chips(d.good)}${star}${note}`];
@@ -369,6 +366,8 @@ function showDay(dd){
   sel=dd; const d=day(), i=days.indexOf(d);
   hour=lead(d).h;
   for(const b of $('week').children) b.setAttribute('aria-pressed',b.dataset.d===sel);
+  const box=$('scroll'), left=i*44, max=left+44-box.clientWidth;
+  if(box.scrollLeft>left) box.scrollLeft=left; else if(box.scrollLeft<max) box.scrollLeft=max;
   $('title').textContent=cap(weekday(d.day))+', '+date(d.day,{day:'numeric'});
   $('prev').disabled=i===0; $('next').disabled=i===days.length-1;
   const [cls,html]=verdict(d);
@@ -380,9 +379,11 @@ function render(){
   days=build(); hero();
   sel=days.some(d=>d.day===sel)?sel:(days.find(d=>ok(d.cls))??days[0]).day;
   seaChart(); showDay(sel);
-  $('rule').textContent=`Hora boa: onda de ${num(cfg.hmin,1)} a ${num(cfg.hmax,1)} m vinda de sul (de sudeste a sudoeste) e vento de norte (de noroeste a nordeste) com qualquer força, ou de lado com até ${cfg.weak} km/h. Vento do mar e sudoeste são ruins, mesmo fracos. Excelente: hora boa fora de ${cfg.peak} h antes e depois do auge da maré. Sudoeste de ${cfg.swkill} km/h ou mais, a qualquer hora com luz, derruba o dia.`;
+  $('rule').textContent=`Hora boa: onda de ${num(cfg.hmin,1)} a ${num(cfg.hmax,1)} m vinda de sul (de sudeste a sudoeste) e vento de norte (de noroeste a nordeste) com qualquer força, ou de lado com até ${cfg.weak} km/h. Vento do mar e sudoeste são ruins, mesmo fracos. Excelente: hora boa fora de ${cfg.peak} h antes e depois do auge da maré. O sudoeste estraga só as horas em que sopra.`;
 }
 
+let wide=innerWidth;
+addEventListener('resize',()=>{if(data&&innerWidth!==wide){wide=innerWidth;hourChart();showHour()}});
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('week').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; showDay(b.dataset.d); $('day').scrollIntoView({behavior:still?'auto':'smooth'})});
 $('hero').addEventListener('click',()=>{const d=$('hero').dataset.d; if(!d) return; showDay(d); $('day').scrollIntoView({behavior:still?'auto':'smooth'})});
