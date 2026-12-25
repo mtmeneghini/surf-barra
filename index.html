@@ -51,14 +51,24 @@
   .days16 .sd{display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--water);font-size:13px;line-height:1.2;font-weight:700}
   .days16 .sd.off{color:var(--mut)}
   .days16 .sd svg{width:17px;height:17px}
-  .days16 button[aria-pressed=true]{background:var(--wash);box-shadow:inset 0 0 0 2px var(--ink)}
+  .days16 button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .days16 button[aria-pressed=true] .wd,.days16 button[aria-pressed=true] .sd{color:#fff}
+  .days16 button[aria-pressed=true].y b{border-color:#f2c265;color:#f2c265}
   .days16 button:focus-visible{outline:3px solid var(--water);outline-offset:-3px}
   .key{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:12px;font-size:15px}
   .key span{display:flex;align-items:center;gap:6px}
   .key span::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid transparent}
   .key .e::before{background:var(--good)} .key .g::before{background:var(--soft);border-color:#9fd6b6} .key .y::before{border-color:var(--near)}
 
-  #day{scroll-margin-top:12px;border-top:8px solid var(--wash);margin-left:-16px;margin-right:-16px;padding:24px 16px 0}
+  /* o quadro escuro e o dia marcado em cima: a mesma cor liga um ao outro */
+  #day{scroll-margin-top:12px;margin:36px -6px 0;border:2px solid var(--ink);border-radius:20px}
+  .dayhead{background:var(--ink);color:#fff;border-radius:17px 17px 0 0;padding:14px 10px}
+  .dayhead p{text-align:center;font-size:16px;margin-bottom:8px}
+  .dayhead .nav button{background:transparent;border-color:rgba(255,255,255,.5)}
+  .daybody{padding:0 10px 16px}
+  .pick{font-size:21px;margin-bottom:8px}
+  #back{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;border:2px solid #fff;border-radius:40px;padding:13px 22px;background:#14647f;color:#fff;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px rgba(18,38,45,.35);cursor:pointer}
+  body.back main{padding-bottom:104px}
   .nav{display:flex;align-items:center;gap:8px}
   .nav h2{flex:1;text-align:center}
   .nav button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--bg);font-size:26px;line-height:1;cursor:pointer}
@@ -98,63 +108,101 @@
   .filter label{display:block;font-size:14px;color:var(--mut);min-width:0}
   .filter .wide{grid-column:1/-1}
   .filter select{display:block;width:100%;height:46px;margin-top:3px;padding:0 34px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2351666e' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;-webkit-appearance:none;font:600 17px "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--ink);text-overflow:ellipsis}
-  .filter select:focus-visible,.tabs button:focus-visible,.dia:focus-visible{outline:3px solid var(--water);outline-offset:2px}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px 0 18px;padding:4px;border-radius:14px;background:var(--wash)}
-  .tabs button{border:0;border-radius:11px;padding:9px;background:transparent;font-weight:700;color:var(--mut);cursor:pointer}
-  .tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(18,38,45,.18)}
-  #saldo{color:var(--mut);margin:4px 0 14px}
-  .dia{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;width:100%;padding:14px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
-  .dia .quando{text-align:center;font-size:13px;line-height:1.2;color:var(--mut)}
-  .dia .quando b{display:grid;place-items:center;width:40px;height:40px;margin:3px auto 0;border-radius:50%;border:2px solid transparent;font-size:18px;color:var(--ink)}
-  .dia strong{display:block;font-size:17px;font-weight:600;line-height:1.3}
-  .dia small{display:block;margin-top:3px;font-size:15px;color:var(--mut)}
-  .dia.e,.dia.g{margin:8px 0;padding:16px 12px;border:0;border-radius:16px}
-  .dia.e{background:#14647f;color:#fff}
-  .dia.g{background:var(--sea)}
-  .dia.e strong,.dia.g strong{font-size:19px;font-weight:800}
-  .dia.e small,.dia.e .quando{color:#fff}
-  .dia.g small,.dia.g .quando{color:var(--ink)}
-  .dia.e .quando b{background:#fff;color:#14647f}
-  .dia.g .quando b{background:#fff}
-  .dia.y .quando b{border-color:var(--near);color:var(--near)}
+  .filter select:focus-visible,.tabs button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+  .ic{flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 20px}
+  .tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 12px;text-align:left;line-height:1.2;border:2px solid var(--ink);border-radius:16px;background:var(--bg);color:var(--ink);cursor:pointer}
+  .tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+  .tabs .ic{margin-bottom:4px}
+  .tabs b{font-size:18px;font-weight:800}
+  .tabs small{font-size:14px}
+  /* o convite no meio da previsao */
+  #invite{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:16px 14px;text-align:left;border:2px solid var(--ink);border-radius:16px;background:var(--bg);cursor:pointer}
+  #invite b{display:block;font-size:19px;font-weight:800}
+  #invite small{display:block;font-size:15px;line-height:1.3;margin-top:2px}
+  #invite i{margin-left:auto;font-style:normal;font-size:30px;line-height:1}
+  #invite:focus-visible{outline:3px solid var(--water);outline-offset:2px}
   [hidden]{display:none!important}
+  .semanas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:var(--wash)}
+  .semanas button{border:0;border-radius:11px;padding:7px 4px;background:transparent;line-height:1.2;color:var(--mut);cursor:pointer}
+  .semanas b{display:block;font-size:16px}
+  .semanas small{display:block;font-size:13px}
+  .semanas button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(18,38,45,.18)}
+  .manchete{margin:18px 0 14px}
+  .manchete h2{font-size:27px;line-height:1.15;text-wrap:balance;margin:2px 0 4px}
+  .manchete p{color:var(--mut)}
+  .resto{margin-top:14px}
+  #lista button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+
+  /* planeje sua semana */
+  .grade{display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr));gap:3px}
+  .col,.regua{display:flex;flex-direction:column;align-items:stretch;padding:0;border:0;background:none;text-align:center}
+  button.col{cursor:pointer}
+  .col small,.regua small{font-size:13px;line-height:1.3;color:var(--mut)}
+  .col b,.regua b{font-size:18px;line-height:1.3;margin-bottom:6px}
+  .col i,.regua i{display:block;height:30px;font-style:normal}
+  .regua i{font-size:13px;line-height:30px;color:var(--mut);text-align:left}
+  .col i{background:var(--wash);color:#fff;font-size:15px;line-height:30px;box-shadow:inset 0 -1px 0 #fff}
+  .col i.e,.col i.g,.col i.y{box-shadow:none}
+  .col i.e{background:#14647f}
+  .col i.g{background:#a9d5e5}
+  .col i.y{background:#fff;box-shadow:inset 2px 0 0 var(--near),inset -2px 0 0 var(--near)}
+  .col i.ini{border-radius:8px 8px 0 0}
+  .col i.fim{border-radius:0 0 8px 8px}
+  .col i.ini.fim{border-radius:8px}
+  .col i.y.ini{box-shadow:inset 2px 0 0 var(--near),inset -2px 0 0 var(--near),inset 0 2px 0 var(--near)}
+  .col i.y.fim{box-shadow:inset 2px 0 0 var(--near),inset -2px 0 0 var(--near),inset 0 -2px 0 var(--near)}
+  .col.fora{opacity:.3}
+
+  .legenda{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:15px}
+  .legenda span{display:flex;align-items:center;gap:6px}
+  .legenda span::before{content:"";width:14px;height:14px;border-radius:4px;border:2px solid transparent}
+  .legenda .e::before{background:#14647f}
+  .legenda .g::before{background:#a9d5e5}
+  .legenda .y::before{border-color:var(--near)}
 </style>
 </head>
 <body>
 <main>
   <header class="top"><h1>Vai dar surf?</h1><span id="upd">Carregando previsão…</span></header>
-  <div class="filter">
+  <h2 class="pick" id="pick">Selecione sua praia</h2>
+  <div class="filter" role="group" aria-labelledby="pick">
     <label>Estado<select id="fuf"></select></label>
     <label>Cidade<select id="fcity"></select></label>
     <label class="wide">Praia<select id="fbeach"></select></label>
   </div>
   <div class="tabs" role="tablist">
-    <button role="tab" id="tab-prev" aria-selected="true" aria-controls="app">Previsão</button>
-    <button role="tab" id="tab-agenda" aria-selected="false" aria-controls="agenda">Minha agenda</button>
+    <button role="tab" id="tab-prev" aria-selected="true" aria-controls="app"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2.5 5-1M2 17c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2.5 5-1"/></svg><b>Ver previsão</b><small>Ondas, vento e maré</small></button>
+    <button role="tab" id="tab-agenda" aria-selected="false" aria-controls="agenda"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16V20H4zM4 10h16M8 3v5M16 3v5"/><path d="M8.5 15l2.5 2.5 4.5-4.5"/></svg><b>Planeje sua semana</b><small class="n-surf"></small></button>
   </div>
   <div id="app" role="tabpanel" hidden>
     <button id="hero"></button>
     <p id="after"></p>
+    <button id="invite"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16V20H4zM4 10h16M8 3v5M16 3v5"/><path d="M8.5 15l2.5 2.5 4.5-4.5"/></svg><span><b>Planeje sua semana</b><small id="invite-say"></small></span><i aria-hidden="true">›</i></button>
 
     <section class="block" aria-labelledby="t16">
       <h2 id="t16">Quais dias são bons?</h2>
-      <p class="hint">Arraste para ver os 16 dias. Entre as linhas verdes, o tamanho é bom. Embaixo, de onde vem a onda.</p>
+      <p class="hint">Toque num dia para ver as horas dele no quadro abaixo. Entre as linhas verdes o tamanho é bom.</p>
       <div class="sea"><div class="axis" id="axis"></div><div class="scroll" id="scroll"><div class="inner" id="inner"><div id="sea"></div><div class="days16" id="week"></div></div></div></div>
       <div class="key"><span class="e">★ excelente</span><span class="g">bom</span><span class="y">quase</span></div>
     </section>
 
     <section class="block" id="day">
-      <div class="nav"><button id="prev" aria-label="Dia anterior">‹</button><h2 id="title"></h2><button id="next" aria-label="Próximo dia">›</button></div>
-      <div id="status"></div>
-      <div class="plot"><div class="hours" id="bar"></div><p id="now" aria-live="polite"></p><div id="chart"></div><div class="hit" id="hours"></div></div>
+      <div class="dayhead">
+        <p>Hora a hora do dia escolhido</p>
+        <div class="nav"><button id="prev" aria-label="Dia anterior">‹</button><h2 id="title"></h2><button id="next" aria-label="Próximo dia">›</button></div>
+      </div>
+      <div class="daybody">
+        <div id="status"></div>
+        <div class="plot"><div class="hours" id="bar"></div><p id="now" aria-live="polite"></p><div id="chart"></div><div class="hit" id="hours"></div></div>
+      </div>
     </section>
   </div>
   <div id="agenda" role="tabpanel" hidden>
-    <h2>Sua agenda de surf</h2>
-    <p id="saldo"></p>
     <div id="lista"></div>
   </div>
   <p id="msg"></p>
+  <button id="back" hidden>‹ Voltar para a agenda</button>
 
   <details>
     <summary>Sobre a previsão</summary>
@@ -490,28 +538,72 @@ function mainWhy(d){
 }
 
 // a agenda: um recado por dia
-const RECADOS={
-  util:{
-    e:['Sai que é surf! Não marque reunião nesse dia.','Agenda bloqueada: compromisso inadiável com o mar.','Avisa que vai chegar mais tarde. Com sal no cabelo.','Reunião confirmada: você, a prancha e o mar.'],
-    g:['Dá surf! Empurra a reunião pra depois.','Vale a queda. Abre um buraco na agenda.','Prancha no carro e celular no silencioso.'],
-    y:['Talvez role. Só marque reunião que dá pra desmarcar.','Quase lá. Deixa a prancha por perto.'],
-    n:['Funcionário do mês: dia de trabalhar sem sofrimento.','Pode marcar reunião. O mar não vai sentir sua falta.','Bom dia pra zerar a caixa de entrada.','Mar fraco, produtividade forte.','Dia de render no trabalho e passar parafina na prancha.']},
-  fds:{
-    e:['Sai que é surf! Churrasco só depois.','Fim de semana premiado: acorda cedo e vai.'],
-    g:['Tem onda no fim de semana. Negocie o almoço.','Dá surf! Leva a família pra praia e disfarça.'],
-    y:['Talvez role. Vai olhar o mar levando a canga.','Quase lá. Vale um mergulho de reconhecimento.'],
-    n:['Sem onda: aceite o churrasco sem culpa.','Dia de ser uma pessoa presente em casa.','Mar de folga. Você também.']}
-};
+// planeje sua semana: uma coluna por dia, como na agenda do trabalho
+let semana=null;
+
+const iso=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+const soma=(id,n)=>{const t=new Date(id+'T12:00'); t.setDate(t.getDate()+n); return iso(t)};
+const segunda=id=>soma(id,-((new Date(id+'T12:00').getDay()+6)%7));
+const mes=id=>date(id,{month:'short'}).replace('.','');
+const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a.at(-1);
+const NOMES=['Esta semana','Próxima','Depois','Mais à frente'];
+
+// semanas de segunda a domingo; dia sem previsao fica vazio
+function semanas(){
+  return [...new Set(days.map(d=>segunda(d.day)))].map((k,i)=>{
+    const slots=[0,1,2,3,4,5,6].map(n=>{const id=soma(k,n); return {id,d:days.find(x=>x.day===id)??null}});
+    return {k,nome:NOMES[i],slots,bons:slots.filter(x=>x.d&&ok(x.d.cls)).map(x=>x.d)};
+  });
+}
+const periodo=w=>{const a=w.slots[0].id, b=w.slots[6].id;
+  return +a.slice(8)+(mes(a)===mes(b)?'':' '+mes(a))+' a '+ +b.slice(8)+' '+mes(b)};
+const situacao=d=>d.cls==='e'?'dia excelente':d.cls==='g'?'dia bom':d.cls==='y'?'quase':'sem surf';
+
+function manchete(w){
+  const n=w.bons.length;
+  if(!n) return ['Semana de funcionário do mês','Pode lotar a agenda, o mar não vai sentir sua falta.'];
+  const fds=w.bons.every(d=>[0,6].includes(new Date(d.day+'T12:00').getDay()));
+  if(n<3) return ['Tem surf! Guarde '+lista(w.bons.map(d=>weekday(d.day))),fds?'Negocie o churrasco.':'Antes que alguém marque reunião.'];
+  return ['Semana de sumir do escritório',n+' dias de surf. Avise que vai chegar mais tarde.'];
+}
+
+// escolha da semana
+function abas(ws){
+  return `<div class="semanas" role="group" aria-label="Semana">${ws.map(w=>`
+    <button data-w="${w.k}" aria-pressed="${w.k===semana}"><b>${w.nome}</b>
+    <small>${w.bons.length?w.bons.length+' de surf':'sem surf'}</small></button>`).join('')}</div>`;
+}
+function topo(w){
+  const [t,sub]=manchete(w);
+  return `<div class="manchete"><p>${periodo(w)}</p><h2>${t}</h2><p>${sub}</p></div>`;
+}
+
+// a grade de horarios
+function horarios(ws,w){
+  const hs=days.flatMap(d=>d.rows.map(r=>r.h)), de=Math.min(...hs), ate=Math.max(...hs);
+  const horas=[...Array(ate-de+1)].map((_,i)=>de+i);
+  const cols=w.slots.map(({id,d})=>{
+    const cls=h=>d?.rows.find(r=>r.h===h)?.cls??'';
+    const cels=horas.map(h=>{const c=cls(h), junto=c&&ok(c)===ok(cls(h-1))&&!!cls(h-1);
+      return `<i class="${c}${c&&!junto?' ini':''}${c&&!(cls(h+1)&&ok(cls(h+1))===ok(c))?' fim':''}">${c==='e'&&cls(h-1)!=='e'?'★':''}</i>`}).join('');
+    const nome=`<small>${short(id)}</small><b>${+id.slice(8)}</b>`;
+    return d?`<button class="col ${d.cls}" data-d="${id}" aria-label="${date(id,{weekday:'long',day:'numeric'})}: ${situacao(d)}${d.good.length?', '+ranges(d.good):''}">${nome}${cels}</button>`
+      :`<span class="col fora">${nome}${cels}</span>`;
+  }).join('');
+  return abas(ws)+topo(w)+`<div class="grade"><div class="regua"><small>&nbsp;</small><b>&nbsp;</b>${horas.map(h=>`<i>${h}h</i>`).join('')}</div>${cols}</div>
+    <div class="legenda"><span class="e">★ excelente</span><span class="g">bom</span><span class="y">quase</span></div>
+    <p class="resto">Toque num dia para ver o vento, a onda e a maré.</p>`;
+}
+
 function agenda(){
-  const used={};
-  $('lista').innerHTML=days.map(d=>{
-    const c=d.cls||'n', w=new Date(d.day+'T12:00').getDay(), t=w===0||w===6?'fds':'util';
-    const i=used[t+c]=(used[t+c]??-1)+1, list=RECADOS[t][c];
-    const horas=cap(ranges(d.good));
-    const info=c==='g'?horas:c==='e'?(ranges(d.top)===ranges(d.good)?'Excelente '+ranges(d.top):horas+'. Excelente '+ranges(d.top)):cap(mainWhy(d)||'poucas horas boas');
-    return `<button class="dia ${d.cls}" data-d="${d.day}"><span class="quando">${short(d.day)}<b>${+d.day.slice(8)}</b></span><span><strong>${list[i%list.length]}</strong><small>${info}</small></span></button>`}).join('');
+  const ws=semanas();
+  if(!ws.some(w=>w.k===semana)) semana=(ws.find(w=>w.bons.length)??ws[0]).k;
+  const w=ws.find(w=>w.k===semana);
+  $('lista').innerHTML=horarios(ws,w);
   const bons=days.filter(d=>ok(d.cls)).length;
-  $('saldo').textContent=`${beach.name}: ${bons===0?'nenhum dia de surf':bons===1?'1 dia de surf':bons+' dias de surf'} nos próximos ${days.length}. Toque num dia para ver as horas.`;
+  const aviso=bons===0?'Nenhum dia de surf à vista':bons===1?'1 dia de surf à vista':bons+' dias de surf à vista';
+  for(const el of document.querySelectorAll('.n-surf')) el.textContent=aviso;
+  $('invite-say').textContent=aviso+(bons?'. Veja quando não marcar reunião.':'. Agenda liberada.');
 }
 
 // o veredito do dia, em cartaz
@@ -562,6 +654,8 @@ for(const [id,step] of [['prev',-1],['next',1]]) $(id).addEventListener('click',
 const cache={}; let seq=0;
 function load(){
   const mine=++seq, b=beach;
+  setBack(false);
+  for(const el of document.querySelectorAll('.n-surf')) el.textContent='';
   $('app').hidden=true; $('agenda').hidden=true; $('msg').textContent=''; $('upd').textContent='Carregando previsão…';
   cache[b.id]??=Promise.all(urls(b).map(u=>fetch(u).then(r=>{if(!r.ok) throw new Error(r.status);return r.json()}))).then(d=>({d,at:new Date()}));
   cache[b.id].then(({d,at})=>{
@@ -582,13 +676,21 @@ function showTab(){
   $('app').hidden=tab!=='prev'; $('agenda').hidden=tab!=='agenda';
   for(const t of ['prev','agenda']) $('tab-'+t).setAttribute('aria-selected',t===tab);
 }
+function setBack(on){$('back').hidden=!on; document.body.classList.toggle('back',on)}
 function openTab(t){
-  tab=t; if(!days||!data) return;
+  setBack(false); tab=t; if(!days||!data) return;
   showTab();
   if(t==='prev') showDay(sel); // redesenha com a largura certa
 }
 for(const t of ['prev','agenda']) $('tab-'+t).addEventListener('click',()=>openTab(t));
-$('lista').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; sel=b.dataset.d; openTab('prev'); $('day').scrollIntoView()});
+$('invite').addEventListener('click',()=>{openTab('agenda'); document.querySelector('.tabs').scrollIntoView()});
+$('lista').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.w){semana=b.dataset.w; agenda(); $('lista').querySelector(`[data-w="${semana}"]`).focus({preventScroll:true}); return}
+  sel=b.dataset.d; openTab('prev'); setBack(true); $('day').scrollIntoView(); scrollBy(0,-64);
+});
+// volta para a semana do dia que estava aberto
+$('back').addEventListener('click',()=>{semana=segunda(sel); openTab('agenda'); agenda(); document.querySelector('.tabs').scrollIntoView(); scrollBy(0,-70)});
 
 const uniq=a=>[...new Set(a)];
 function options(el,values,current,label=v=>v){
