@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
-<title>Surf na Barra</title>
+<title>Vai dar surf?</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap">
 <style>
@@ -94,13 +94,45 @@
   summary{cursor:pointer;font-weight:700}
   details p{margin-top:10px}
   a{color:inherit}
+  .filter{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px 8px}
+  .filter label{display:block;font-size:14px;color:var(--mut);min-width:0}
+  .filter .wide{grid-column:1/-1}
+  .filter select{display:block;width:100%;height:46px;margin-top:3px;padding:0 34px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2351666e' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;-webkit-appearance:none;font:600 17px "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--ink);text-overflow:ellipsis}
+  .filter select:focus-visible,.tabs button:focus-visible,.dia:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px 0 18px;padding:4px;border-radius:14px;background:var(--wash)}
+  .tabs button{border:0;border-radius:11px;padding:9px;background:transparent;font-weight:700;color:var(--mut);cursor:pointer}
+  .tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(18,38,45,.18)}
+  #saldo{color:var(--mut);margin:4px 0 14px}
+  .dia{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;width:100%;padding:14px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+  .dia .quando{text-align:center;font-size:13px;line-height:1.2;color:var(--mut)}
+  .dia .quando b{display:grid;place-items:center;width:40px;height:40px;margin:3px auto 0;border-radius:50%;border:2px solid transparent;font-size:18px;color:var(--ink)}
+  .dia strong{display:block;font-size:17px;font-weight:600;line-height:1.3}
+  .dia small{display:block;margin-top:3px;font-size:15px;color:var(--mut)}
+  .dia.e,.dia.g{margin:8px 0;padding:16px 12px;border:0;border-radius:16px}
+  .dia.e{background:#14647f;color:#fff}
+  .dia.g{background:var(--sea)}
+  .dia.e strong,.dia.g strong{font-size:19px;font-weight:800}
+  .dia.e small,.dia.e .quando{color:#fff}
+  .dia.g small,.dia.g .quando{color:var(--ink)}
+  .dia.e .quando b{background:#fff;color:#14647f}
+  .dia.g .quando b{background:#fff}
+  .dia.y .quando b{border-color:var(--near);color:var(--near)}
   [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <header class="top"><h1>Surf na Barra</h1><span id="upd">Carregando previsão…</span></header>
-  <div id="app" hidden>
+  <header class="top"><h1>Vai dar surf?</h1><span id="upd">Carregando previsão…</span></header>
+  <div class="filter">
+    <label>Estado<select id="fuf"></select></label>
+    <label>Cidade<select id="fcity"></select></label>
+    <label class="wide">Praia<select id="fbeach"></select></label>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-prev" aria-selected="true" aria-controls="app">Previsão</button>
+    <button role="tab" id="tab-agenda" aria-selected="false" aria-controls="agenda">Minha agenda</button>
+  </div>
+  <div id="app" role="tabpanel" hidden>
     <button id="hero"></button>
     <p id="after"></p>
 
@@ -117,6 +149,11 @@
       <div class="plot"><div class="hours" id="bar"></div><p id="now" aria-live="polite"></p><div id="chart"></div><div class="hit" id="hours"></div></div>
     </section>
   </div>
+  <div id="agenda" role="tabpanel" hidden>
+    <h2>Sua agenda de surf</h2>
+    <p id="saldo"></p>
+    <div id="lista"></div>
+  </div>
   <p id="msg"></p>
 
   <details>
@@ -124,17 +161,118 @@
     <p id="rule"></p>
     <p>O tamanho é o previsto em mar aberto. Na beira, a onda pode quebrar maior ou menor.</p>
     <p id="snap"></p>
+    <p>Lista e posição das praias a partir do <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>.</p>
     <p>Ondas NOAA GFS-Wave e vento NOAA GFS via <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Maré estimada por modelo, com 1 h de ajuste: confira a tábua da Marinha.</p>
   </details>
 </main>
 <script>
-const Q='latitude=-23.0203&longitude=-43.3231&timezone=America%2FSao_Paulo&forecast_days=16';
-const MARINE='https://marine-api.open-meteo.com/v1/marine?'+Q;
-const URLS=[
-  MARINE+'&models=ncep_gfswave025&hourly=wave_height,wave_direction',
-  MARINE+'&hourly=sea_level_height_msl',
-  'https://api.open-meteo.com/v1/forecast?'+Q+'&models=gfs_seamless&hourly=wind_speed_10m,wind_direction_10m&daily=sunrise,sunset'
-];
+// [estado, cidade, praia, latitude, longitude, para onde a praia olha (graus), ponto de leitura da onda]
+// o ponto de onda so aparece quando a praia cai num quadrado de terra do modelo
+const PRAIAS=[
+["RS","Torres","Praia Grande",-29.336,-49.7198,124],
+["RS","Torres","Praia da Cal",-29.3494,-49.7299,107],
+["RS","Tramandaí","Tramandaí",-29.9909,-50.1258,111],
+["RS","Capão da Canoa","Capão da Canoa",-29.75,-50.008,116,-29.809,-49.868],
+["SC","Florianópolis","Joaquina",-27.6345,-48.4532,130,-27.721,-48.337],
+["SC","Florianópolis","Praia Mole",-27.603,-48.433,115,-27.66,-48.295],
+["SC","Florianópolis","Moçambique",-27.5241,-48.4053,118,-27.587,-48.271],
+["SC","Florianópolis","Santinho",-27.458,-48.374,110],
+["SC","Florianópolis","Campeche",-27.686,-48.4858,106,-27.723,-48.339],
+["SC","Florianópolis","Armação",-27.736,-48.5066,91,-27.738,-48.354],
+["SC","Florianópolis","Matadeiro",-27.7544,-48.4981,35],
+["SC","Florianópolis","Praia Brava",-27.3993,-48.4129,77,-27.369,-48.265],
+["SC","Palhoça","Guarda do Embaú",-27.9041,-48.5868,131],
+["SC","Garopaba","Silveira",-28.0396,-48.6065,112],
+["SC","Garopaba","Ferrugem",-28.0783,-48.6284,133],
+["SC","Imbituba","Praia do Rosa",-28.1293,-48.6402,105],
+["SC","Imbituba","Ibiraquera",-28.1724,-48.6579,107],
+["SC","Imbituba","Praia da Vila",-28.237,-48.655,144],
+["SC","Laguna","Praia do Cardoso",-28.6084,-48.8287,168],
+["SC","Bombinhas","Quatro Ilhas",-27.1569,-48.483,130],
+["SC","Bombinhas","Mariscal",-27.1775,-48.4987,96],
+["SC","Itajaí","Praia Brava",-26.9487,-48.6286,95],
+["SC","São Francisco do Sul","Praia Grande",-26.2927,-48.5317,116],
+["PR","Matinhos","Pico de Matinhos",-25.82,-48.535,98,-25.855,-48.258],
+["PR","Guaratuba","Praia Central",-25.8792,-48.5661,106],
+["PR","Pontal do Paraná","Praia de Leste",-25.6983,-48.4676,120,-25.766,-48.338],
+["PR","Paranaguá","Ilha do Mel (Praia Grande)",-25.5507,-48.2965,133],
+["SP","Ubatuba","Itamambuca",-23.4015,-45.0015,147],
+["SP","Ubatuba","Vermelha do Norte",-23.4174,-45.0354,138],
+["SP","Ubatuba","Praia do Félix",-23.3896,-44.9697,136],
+["SP","Ubatuba","Praia Grande",-23.4727,-45.0656,126],
+["SP","Ubatuba","Toninhas",-23.4873,-45.0732,94],
+["SP","São Sebastião","Maresias",-23.7931,-45.571,180],
+["SP","São Sebastião","Camburi",-23.7776,-45.6447,194],
+["SP","São Sebastião","Juquehy",-23.7693,-45.7384,187],
+["SP","Ilhabela","Bonete",-23.9177,-45.345,198],
+["SP","Bertioga","Itaguaré",-23.7892,-45.9831,155],
+["SP","Guarujá","Tombo",-24.0143,-46.2726,156],
+["SP","Guarujá","Pitangueiras",-23.9993,-46.2584,150],
+["SP","Guarujá","Enseada",-23.9894,-46.2255,169],
+["SP","Santos","José Menino",-23.97,-46.3476,179],
+["SP","Itanhaém","Praia do Sonho",-24.1945,-46.7982,145],
+["RJ","Rio de Janeiro","Barra da Tijuca",-23.0203,-43.3231,180],
+["RJ","Rio de Janeiro","Reserva",-23.0174,-43.4111,171],
+["RJ","Rio de Janeiro","Recreio",-23.0282,-43.459,160],
+["RJ","Rio de Janeiro","Macumba",-23.0339,-43.4875,164],
+["RJ","Rio de Janeiro","Prainha",-23.0413,-43.5055,135],
+["RJ","Rio de Janeiro","Grumari",-23.0501,-43.5253,174],
+["RJ","Rio de Janeiro","São Conrado",-23.0,-43.265,171],
+["RJ","Rio de Janeiro","Leblon",-22.9879,-43.2214,169],
+["RJ","Rio de Janeiro","Ipanema",-22.9873,-43.2051,182],
+["RJ","Rio de Janeiro","Arpoador",-22.989,-43.193,164],
+["RJ","Rio de Janeiro","Copacabana",-22.9757,-43.181,136],
+["RJ","Niterói","Itacoatiara",-22.9749,-43.0344,198],
+["RJ","Niterói","Piratininga",-22.9553,-43.0846,188],
+["RJ","Niterói","Camboinhas",-22.9631,-43.0581,198],
+["RJ","Maricá","Itaipuaçu",-22.973,-42.97,183],
+["RJ","Maricá","Ponta Negra",-22.958,-42.7,196],
+["RJ","Saquarema","Itaúna",-22.937,-42.48,186],
+["RJ","Saquarema","Praia da Vila",-22.9345,-42.5015,190],
+["RJ","Arraial do Cabo","Praia Grande",-22.9704,-42.0366,229],
+["RJ","Cabo Frio","Praia do Forte",-22.8866,-42.0151,145],
+["RJ","Cabo Frio","Peró",-22.8449,-41.9782,111],
+["RJ","Búzios","Geribá",-22.7804,-41.9101,168],
+["RJ","Búzios","Praia Brava",-22.7548,-41.8714,41],
+["RJ","Macaé","Cavaleiros",-22.4072,-41.8006,150],
+["RJ","Angra dos Reis","Lopes Mendes (Ilha Grande)",-23.1728,-44.1313,213],
+["RJ","Paraty","Cepilho (Trindade)",-23.3445,-44.7139,157],
+["ES","Vila Velha","Praia da Costa",-20.3394,-40.2788,116,-20.399,-40.149],
+["ES","Vila Velha","Itaparica",-20.3715,-40.301,120,-20.439,-40.176],
+["ES","Serra","Jacaraípe",-20.1351,-40.1801,98,-20.154,-40.038],
+["ES","Linhares","Regência",-19.66,-39.82,181],
+["BA","Salvador","Stella Maris",-12.9403,-38.3313,136],
+["BA","Salvador","Jaguaribe",-12.9576,-38.3895,155],
+["BA","Itacaré","Tiririca",-14.286,-38.9854,84],
+["BA","Itacaré","Engenhoca",-14.3529,-39.0021,96],
+["SE","Aracaju","Atalaia",-10.995,-37.045,133],
+["AL","Marechal Deodoro","Praia do Francês",-9.7705,-35.8412,131],
+["PE","Ipojuca","Maracaípe",-8.5258,-35.0052,93],
+["PE","Fernando de Noronha","Cacimba do Padre",-3.8498,-32.4389,325],
+["PB","João Pessoa","Bessa",-7.0766,-34.8361,49],
+["PB","Conde","Coqueirinho",-7.32,-34.8,71],
+["RN","Natal","Ponta Negra",-5.874,-35.1714,58],
+["RN","Tibau do Sul","Praia do Amor (Pipa)",-6.2317,-35.0396,62],
+["RN","Baía Formosa","Pontal",-6.3683,-35.0041,0],
+["CE","Fortaleza","Praia do Futuro",-3.7312,-38.4564,64],
+["CE","São Gonçalo do Amarante","Taíba",-3.505,-38.895,13],
+["CE","Paracuru","Paracuru",-3.4151,-39.0041,338],
+["PI","Luís Correia","Atalaia",-2.8829,-41.637,42],
+["MA","São Luís","São Marcos",-2.488,-44.2802,357,-2.353,-44.287],
+["PA","Salinópolis","Atalaia",-0.5958,-47.3052,16]
+].map(([uf,city,name,lat,lon,face,wlat=lat,wlon=lon])=>({uf,city,name,lat,lon,face,wlat,wlon,tz:city==='Fernando de Noronha'?'America/Noronha':'America/Sao_Paulo',id:slug(uf+' '+city+' '+name)}));
+function slug(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+const ESTADOS={RS:'RS',SC:'SC',PR:'PR',SP:'SP',RJ:'RJ',ES:'ES',BA:'BA',SE:'SE',AL:'AL',PE:'PE',PB:'PB',RN:'RN',CE:'CE',PI:'PI',MA:'MA',PA:'PA'};
+function saved(){try{return localStorage.getItem('praia')}catch(e){return null}}
+const byId=id=>PRAIAS.find(b=>b.id===id);
+let beach=byId(location.hash.slice(1))||byId(saved())||byId('rj-rio-de-janeiro-barra-da-tijuca');
+function urls(b){
+  const at=(lat,lon)=>`latitude=${lat}&longitude=${lon}&timezone=${encodeURIComponent(b.tz)}&forecast_days=16`;
+  const marine='https://marine-api.open-meteo.com/v1/marine?', q=at(b.lat,b.lon);
+  return [marine+at(b.wlat,b.wlon)+'&models=ncep_gfswave025&hourly=wave_height,wave_direction',
+    marine+q+'&hourly=sea_level_height_msl',
+    'https://api.open-meteo.com/v1/forecast?'+q+'&models=gfs_seamless&hourly=wind_speed_10m,wind_direction_10m&daily=sunrise,sunset'];
+}
 const cfg={hmin:0.6,hmax:1.2,weak:5,peak:1};
 let data,days,sel=null,hour=null;
 
@@ -146,11 +284,13 @@ const date=(d,o)=>new Date(d+'T12:00').toLocaleDateString('pt-BR',o);
 const short=d=>date(d,{weekday:'short'}).replace('.','');
 // comparação com um adulto de 1,75 m
 const body=h=>h<.3?'quase sem onda':h<.45?'na canela':h<.75?'no joelho':h<1.15?'na cintura':h<1.45?'no peito':h<1.6?'no ombro':h<1.9?'na altura da cabeça':'acima da cabeça';
-// praia virada para o sul
-const isSW=d=>d>=200&&d<=250;
-const isLand=d=>d>=315||d<=45;
-const isSea=d=>d>=135&&d<=225;
-const southSwell=d=>d>=112.5&&d<=247.5;
+// tudo e medido em relacao ao lado para onde a praia olha
+const diff=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
+const southFacing=()=>diff(beach.face,180)<=45;
+const isSW=d=>southFacing()&&d>=200&&d<=250;
+const isLand=d=>diff(d,beach.face)>=135;
+const isSea=d=>diff(d,beach.face)<=45;
+const swellOk=d=>diff(d,beach.face)<=(southFacing()?67.5:90);
 // seta aponta para onde vai; d é de onde vem
 const arrow=(d,x,y,s,color)=>`<path transform="translate(${x},${y}) rotate(${d+180}) scale(${s})" d="M0,-10 L6,0 L1.8,-1.5 L1.8,10 L-1.8,10 L-1.8,-1.5 L-6,0Z" style="fill:${color}"/>`;
 const icon=(d)=>`<svg viewBox="-11 -11 22 22" aria-hidden="true">${arrow(d,0,0,1,'currentColor')}</svg>`;
@@ -202,7 +342,7 @@ function build(){
       r.why=[];
       if(r.sw) r.why.push('vento sudoeste');
       else if(!r.windOk) r.why.push(isSea(r.dir)?'vento do mar':'vento forte de lado');
-      if(!southSwell(r.from)) r.why.push('onda não vem de sul');
+      if(!swellOk(r.from)) r.why.push(southFacing()?'onda não vem de sul':'onda de direção ruim');
       if(!size) r.why.push(r.size<cfg.hmin?'onda pequena':'onda grande');
       // a maré não impede: só separa a hora boa da excelente. Quase: tamanho por 10 cm
       r.cls=!r.why.length?(r.level!==null&&!r.peak?'e':'g'):r.why.length===1&&close?'y':'';
@@ -268,7 +408,7 @@ function seaChart(){
   week.innerHTML=days.map(d=>{const from=mainDir(d);return `<button class="${d.cls}" data-d="${d.day}" aria-pressed="${d.day===sel}"
     aria-label="${date(d.day,{weekday:'long',day:'numeric',month:'long'})}: ${d.cls==='e'?'dia excelente':d.cls==='g'?'dia bom':d.cls==='y'?'quase':'sem condição'}, swell de ${card(from)}">
     <span class="wd" aria-hidden="true">${short(d.day)}</span><b aria-hidden="true">${+d.day.slice(8)}</b>
-    <span class="sd ${southSwell(from)?'':'off'}" aria-hidden="true">${icon(from)}${card(from)}</span></button>`}).join('');
+    <span class="sd ${swellOk(from)?'':'off'}" aria-hidden="true">${icon(from)}${card(from)}</span></button>`}).join('');
 }
 
 const day=()=>days.find(d=>d.day===sel);
@@ -302,7 +442,7 @@ function hourChart(){
     ${rows.map((r,i)=>{const ok=r.size>=cfg.hmin&&r.size<=cfg.hmax;return `
       <circle cx="${cx(i)}" cy="${y(r.height)}" r="2.5" style="fill:var(--water)"/>
       <text x="${cx(i)}" y="17" text-anchor="middle" style="font-size:14px;font-weight:700;fill:var(--${ok?'ink':'mut'})">${num(r.height,1)}</text>
-      ${arrow(r.from,cx(i),116,.8,southSwell(r.from)?'var(--water)':'var(--mut)')}
+      ${arrow(r.from,cx(i),116,.8,swellOk(r.from)?'var(--water)':'var(--mut)')}
       <text x="${cx(i)}" y="137" text-anchor="middle" style="font-size:12px">${card(r.from)}</text>`}).join('')}`);
 
   const ty=r=>72-r.level*52;
@@ -336,12 +476,42 @@ function showHour(){
 
   $('say-wave').textContent=`${num(r.height,1)} m, ${body(r.height)}, vinda de ${card(r.from)}`;
   const size=r.size>=cfg.hmin&&r.size<=cfg.hmax;
-  if(!southSwell(r.from)) tag('wave','','✕ não vem de sul');
+  if(!swellOk(r.from)) tag('wave','',southFacing()?'✕ não vem de sul':'✕ direção');
   else if(size) tag('wave','ok','✓ boa');
   else tag('wave',r.size>=cfg.hmin-.11&&r.size<=cfg.hmax+.11?'near':'',r.size<cfg.hmin?'✕ pequena':'✕ grande');
 
   $('say-tide').textContent=r.level===null?'Ainda sem previsão':r.peakAt?'No auge, '+r.peakAt:(r.up?'Enchendo':'Secando')+(r.peak?', perto da '+r.peak:'');
   if(r.level===null) tag('tide','','a confirmar'); else if(r.peak) tag('tide','','no auge'); else tag('tide','ok','★ ajuda');
+}
+
+function mainWhy(d){
+  const n={}; for(const r of d.rows) for(const w of r.why) n[w]=(n[w]||0)+1;
+  return Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
+}
+
+// a agenda: um recado por dia
+const RECADOS={
+  util:{
+    e:['Sai que é surf! Não marque reunião nesse dia.','Agenda bloqueada: compromisso inadiável com o mar.','Avisa que vai chegar mais tarde. Com sal no cabelo.','Reunião confirmada: você, a prancha e o mar.'],
+    g:['Dá surf! Empurra a reunião pra depois.','Vale a queda. Abre um buraco na agenda.','Prancha no carro e celular no silencioso.'],
+    y:['Talvez role. Só marque reunião que dá pra desmarcar.','Quase lá. Deixa a prancha por perto.'],
+    n:['Funcionário do mês: dia de trabalhar sem sofrimento.','Pode marcar reunião. O mar não vai sentir sua falta.','Bom dia pra zerar a caixa de entrada.','Mar fraco, produtividade forte.','Dia de render no trabalho e passar parafina na prancha.']},
+  fds:{
+    e:['Sai que é surf! Churrasco só depois.','Fim de semana premiado: acorda cedo e vai.'],
+    g:['Tem onda no fim de semana. Negocie o almoço.','Dá surf! Leva a família pra praia e disfarça.'],
+    y:['Talvez role. Vai olhar o mar levando a canga.','Quase lá. Vale um mergulho de reconhecimento.'],
+    n:['Sem onda: aceite o churrasco sem culpa.','Dia de ser uma pessoa presente em casa.','Mar de folga. Você também.']}
+};
+function agenda(){
+  const used={};
+  $('lista').innerHTML=days.map(d=>{
+    const c=d.cls||'n', w=new Date(d.day+'T12:00').getDay(), t=w===0||w===6?'fds':'util';
+    const i=used[t+c]=(used[t+c]??-1)+1, list=RECADOS[t][c];
+    const horas=cap(ranges(d.good));
+    const info=c==='g'?horas:c==='e'?(ranges(d.top)===ranges(d.good)?'Excelente '+ranges(d.top):horas+'. Excelente '+ranges(d.top)):cap(mainWhy(d)||'poucas horas boas');
+    return `<button class="dia ${d.cls}" data-d="${d.day}"><span class="quando">${short(d.day)}<b>${+d.day.slice(8)}</b></span><span><strong>${list[i%list.length]}</strong><small>${info}</small></span></button>`}).join('');
+  const bons=days.filter(d=>ok(d.cls)).length;
+  $('saldo').textContent=`${beach.name}: ${bons===0?'nenhum dia de surf':bons===1?'1 dia de surf':bons+' dias de surf'} nos próximos ${days.length}. Toque num dia para ver as horas.`;
 }
 
 // o veredito do dia, em cartaz
@@ -357,8 +527,7 @@ function verdict(d){
     return ['y',`<strong>Quase bom</strong>${chips(d.good.length?d.good:near)}${miss?`<span class="note">Falta pouco: ${miss}</span>`:''}${note}`];
   }
   // o motivo que mais se repete no dia
-  const n={}; for(const r of d.rows) for(const w of r.why) n[w]=(n[w]||0)+1;
-  const why=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
+  const why=mainWhy(d);
   return ['',`<strong>Dia fraco</strong>${why?`<span class="note">${cap(why)}</span>`:''}${d.good.length?chips(d.good):''}`];
 }
 
@@ -376,22 +545,72 @@ function showDay(dd){
 }
 
 function render(){
-  days=build(); hero();
+  hero();
   sel=days.some(d=>d.day===sel)?sel:(days.find(d=>ok(d.cls))??days[0]).day;
   seaChart(); showDay(sel);
-  $('rule').textContent=`Hora boa: onda de ${num(cfg.hmin,1)} a ${num(cfg.hmax,1)} m vinda de sul (de sudeste a sudoeste) e vento de norte (de noroeste a nordeste) com qualquer força, ou de lado com até ${cfg.weak} km/h. Vento do mar e sudoeste são ruins, mesmo fracos. Excelente: hora boa fora de ${cfg.peak} h antes e depois do auge da maré. O sudoeste estraga só as horas em que sopra.`;
+  $('rule').textContent=`Hora boa: onda de ${num(cfg.hmin,1)} a ${num(cfg.hmax,1)} m chegando de frente para a praia (${beach.name} olha para ${card(beach.face)}) e vento terral com qualquer força, ou de lado com até ${cfg.weak} km/h. Vento do mar é ruim, mesmo fraco.${southFacing()?' O sudoeste estraga as horas em que sopra.':''} Excelente: hora boa fora de ${cfg.peak} h antes e depois do auge da maré.`;
+  agenda();
 }
 
 let wide=innerWidth;
-addEventListener('resize',()=>{if(data&&innerWidth!==wide){wide=innerWidth;hourChart();showHour()}});
+addEventListener('resize',()=>{if(data&&tab==='prev'&&!$('app').hidden&&innerWidth!==wide){wide=innerWidth;hourChart();showHour()}});
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('week').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; showDay(b.dataset.d); $('day').scrollIntoView({behavior:still?'auto':'smooth'})});
 $('hero').addEventListener('click',()=>{const d=$('hero').dataset.d; if(!d) return; showDay(d); $('day').scrollIntoView({behavior:still?'auto':'smooth'})});
 $('hours').addEventListener('click',e=>{const b=e.target.closest('button'); if(b){hour=+b.dataset.h; showHour()}});
 for(const [id,step] of [['prev',-1],['next',1]]) $(id).addEventListener('click',()=>{const t=days[days.indexOf(day())+step]; if(t) showDay(t.day)});
-Promise.all(URLS.map(u=>fetch(u).then(r=>{if(!r.ok) throw new Error(r.status);return r.json()})))
-  .then(d=>{data=d;$('app').hidden=false;render();$('upd').textContent='Previsão de '+new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})})
-  .catch(e=>{$('upd').textContent='';$('msg').textContent='Não consegui carregar a previsão ('+e.message+'). Recarregue a página em alguns minutos.'});
+const cache={}; let seq=0;
+function load(){
+  const mine=++seq, b=beach;
+  $('app').hidden=true; $('agenda').hidden=true; $('msg').textContent=''; $('upd').textContent='Carregando previsão…';
+  cache[b.id]??=Promise.all(urls(b).map(u=>fetch(u).then(r=>{if(!r.ok) throw new Error(r.status);return r.json()}))).then(d=>({d,at:new Date()}));
+  cache[b.id].then(({d,at})=>{
+    if(mine!==seq) return;
+    data=d; days=build(); sel=null;
+    if(!days.length) throw new Error('sem dados de onda');
+    showTab(); render();
+    $('upd').textContent='Previsão de '+at.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  }).catch(e=>{
+    delete cache[b.id]; if(mine!==seq) return;
+    $('app').hidden=$('agenda').hidden=true; $('upd').textContent='';
+    $('msg').textContent='Não consegui carregar a previsão desta praia ('+e.message+'). Recarregue a página em alguns minutos.';
+  });
+}
+
+let tab='prev';
+function showTab(){
+  $('app').hidden=tab!=='prev'; $('agenda').hidden=tab!=='agenda';
+  for(const t of ['prev','agenda']) $('tab-'+t).setAttribute('aria-selected',t===tab);
+}
+function openTab(t){
+  tab=t; if(!days||!data) return;
+  showTab();
+  if(t==='prev') showDay(sel); // redesenha com a largura certa
+}
+for(const t of ['prev','agenda']) $('tab-'+t).addEventListener('click',()=>openTab(t));
+$('lista').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; sel=b.dataset.d; openTab('prev'); $('day').scrollIntoView()});
+
+const uniq=a=>[...new Set(a)];
+function options(el,values,current,label=v=>v){
+  el.replaceChildren(...values.map(v=>new Option(label(v),v,v===current,v===current)));
+}
+function filters(){
+  options($('fuf'),uniq(PRAIAS.map(b=>b.uf)),beach.uf);
+  options($('fcity'),uniq(PRAIAS.filter(b=>b.uf===beach.uf).map(b=>b.city)).sort((a,b)=>a.localeCompare(b,'pt-BR')),beach.city);
+  const here=PRAIAS.filter(b=>b.uf===beach.uf&&b.city===beach.city);
+  options($('fbeach'),here.map(b=>b.id),beach.id,id=>byId(id).name);
+}
+function choose(b){
+  beach=b; filters();
+  try{localStorage.setItem('praia',b.id)}catch(e){}
+  history.replaceState(null,'','#'+b.id);
+  load();
+}
+$('fuf').addEventListener('change',e=>{const uf=e.target.value; choose(PRAIAS.filter(b=>b.uf===uf).sort((a,b)=>a.city.localeCompare(b.city,'pt-BR'))[0])});
+$('fcity').addEventListener('change',e=>choose(PRAIAS.find(b=>b.uf===beach.uf&&b.city===e.target.value)));
+$('fbeach').addEventListener('change',e=>choose(byId(e.target.value)));
+addEventListener('hashchange',()=>{const b=byId(location.hash.slice(1)); if(b&&b!==beach) choose(b)});
+filters(); load();
 </script>
 </body>
 </html>
